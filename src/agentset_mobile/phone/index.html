@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcfbf8">
+  <title>对话</title>
+  <script>__SHELL_BOOTSTRAP__</script>
+  <link rel="stylesheet" data-shell-asset href="/_phone/__SHELL_DIGEST__/style.css">
+  <script type="module" data-shell-asset src="/_phone/__SHELL_DIGEST__/app.js"></script>
+</head>
+<body>
+<main>
+  <section id="pair" hidden aria-labelledby="pairTitle">
+    <h1 id="pairTitle">连接手机</h1>
+    <p id="connection" role="status"></p>
+    <p id="pairError" class="notice" role="alert" hidden></p>
+    <form id="pairForm">
+      <label for="deviceLabel">设备名称</label>
+      <input id="deviceLabel" required maxlength="256" placeholder="我的手机">
+      <label for="code">邀请码</label>
+      <input type="password" id="code" required autocomplete="one-time-code">
+      <button class="primary">连接</button>
+    </form>
+    <div id="pairPending" hidden>
+      <p id="pairingId"></p>
+      <button id="finishPair" class="primary">检查批准</button>
+      <button id="cancelPair">取消申请</button>
+    </div>
+    <button id="switchDevice" hidden>切换设备</button>
+    <button id="unlock" hidden>解锁</button>
+    <button id="finishLogout" hidden>退出主机</button>
+  </section>
+
+  <section id="work" hidden aria-labelledby="chatTitle">
+    <header>
+      <h1 id="chatTitle">对话</h1>
+      <select id="project" aria-label="项目" hidden></select>
+      <button id="menu" class="icon-button" type="button" aria-label="更多" aria-haspopup="dialog">
+        <span class="dots" aria-hidden="true"></span>
+      </button>
+    </header>
+    <div id="history" tabindex="0" aria-label="对话记录">
+      <div class="history-inner">
+        <button id="older" class="quiet" hidden>查看更早的消息</button>
+        <div id="thread" role="log" aria-label="消息"></div>
+      </div>
+    </div>
+    <div class="composer">
+      <p id="blocked" class="notice" role="status" hidden></p>
+      <p id="error" class="notice" role="status" hidden></p>
+      <div id="replyUnavailable" class="notice" hidden>
+        <span id="replyStatus"></span>
+        <button id="discardTarget" class="quiet">改发新消息</button>
+      </div>
+      <form id="sendForm">
+        <textarea id="draft" rows="1" aria-label="消息" placeholder="发消息"></textarea>
+        <button id="mic" class="icon-button" type="button" aria-label="语音" aria-pressed="false">
+          <span class="mic-icon" aria-hidden="true"></span>
+        </button>
+        <button id="send" class="icon-button primary" aria-label="发送" disabled>
+          <span class="arrow" aria-hidden="true"></span>
+        </button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="options" aria-labelledby="optionsTitle">
+  <h2 id="optionsTitle">更多</h2>
+  <div id="taskActions"></div>
+  <details id="queueMenu" hidden>
+    <summary>待发与收件</summary>
+    <ul id="outbox"></ul>
+    <button id="exportQueue" hidden>导出待发</button>
+  </details>
+  <details id="networkScope" hidden>
+    <summary>网络范围</summary>
+    <p id="networkText"></p>
+  </details>
+  <button id="restoreDrafts" hidden>恢复草稿</button>
+  <div id="draftChoices" hidden></div>
+  <label for="language">语音语言</label>
+  <select id="language"><option value="zh-CN">普通话</option><option value="en-US">英语</option></select>
+  <button id="localLock">锁定本机</button>
+  <button id="keepLogout">退出</button>
+  <button id="clearLogout" hidden>退出并清除待发</button>
+  <form method="dialog"><button>关闭</button></form>
+</dialog>
+
+<dialog id="taskInfo" aria-labelledby="taskInfoTitle">
+  <h2 id="taskInfoTitle">消息详情</h2>
+  <div id="taskDetails"></div>
+  <form method="dialog"><button>关闭</button></form>
+</dialog>
+
+<dialog id="consent" aria-labelledby="consentTitle">
+  <h2 id="consentTitle">开启语音</h2>
+  <p>浏览器的语音服务可能处理录音。你可以修改识别出的文字，再发送。</p>
+  <button id="agree" class="primary">同意</button>
+  <form method="dialog"><button>用文字</button></form>
+</dialog>
+</body>
+</html>

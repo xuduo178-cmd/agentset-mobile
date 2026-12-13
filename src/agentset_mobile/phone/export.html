@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导出旧待发送记录</title>
+  <script>__SHELL_BOOTSTRAP__</script>
+  <link rel="stylesheet" data-shell-asset href="/_phone/__SHELL_DIGEST__/style.css">
+  <script type="module" data-shell-asset src="/_phone/__SHELL_DIGEST__/export.js"></script>
+</head>
+<body>
+<main>
+  <h1>导出旧待发送记录</h1>
+  <p>此页只读取当前地址在浏览器里保存的旧草稿、待发送记录和本机回执。切换到新地址前，请与旧主机的记录核对。</p>
+  <button id="export">读取并导出旧记录</button>
+  <label for="exportText">可复制的记录文本</label>
+  <textarea id="exportText" readonly rows="8"></textarea>
+  <p id="status" role="status"></p>
+</main>
+</body>
+</html>

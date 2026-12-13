@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>审阅旧记录</title>
+  <script>__SHELL_BOOTSTRAP__</script>
+  <link rel="stylesheet" data-shell-asset href="/_phone/__SHELL_DIGEST__/style.css">
+  <script type="module" data-shell-asset src="/_phone/__SHELL_DIGEST__/migration-review.js"></script>
+</head>
+<body>
+<main class="migration">
+  <h1>审阅旧记录</h1>
+  <p><a href="/">返回对话</a></p>
+  <p>请先核对旧主机的任务和回执，再确认哪些消息需要发送。</p>
+  <p id="migrationStatus" role="status"></p>
+  <button id="findLegacy">读取此地址的旧记录</button>
+  <details>
+    <summary>读取导出的记录</summary>
+    <label for="migrationText">导出的文本</label>
+    <textarea id="migrationText" rows="4"></textarea>
+    <button id="readExport">读取</button>
+  </details>
+  <button id="exportLegacy">导出旧记录</button>
+  <div id="legacyReview" hidden>
+    <label for="migrationProject">发送到项目</label>
+    <select id="migrationProject"></select>
+    <div id="legacyRows"></div>
+  </div>
+</main>
+</body>
+</html>

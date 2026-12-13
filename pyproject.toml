@@ -1,0 +1,18 @@
+[build-system]
+requires = ["flit-core==4.2.0"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "agentset-mobile"
+version = "0.1.0.dev0"
+description = "A phone-first task runner for coding agents on an owner's host."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "uvicorn==0.54.0",
+    # Pin Uvicorn's dependencies too so a plain package install is reproducible.
+    "click==8.5.1",
+    "h11==0.16.0",
+]

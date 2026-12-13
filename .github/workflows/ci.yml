@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Default to a GitHub-hosted runner so forks and public pull requests work
+    # with no extra setup. ubuntu-24.04 is pinned because Playwright does not
+    # support chromium-headless-shell on ubuntu-26.04 yet, which ubuntu-latest
+    # now resolves to. Set the CI_RUNNER repository variable to a runner label
+    # (for example a private self-hosted runner) to override it.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The upgrade browser test serves assets from the deployed legacy release.
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install the package
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip --disable-pip-version-check install --quiet .
+      - name: Install the headless browser
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/agentset-chromium"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$PLAYWRIGHT_BROWSERS_PATH" >> "$GITHUB_ENV"
+          .venv/bin/python -m pip --disable-pip-version-check install --quiet playwright==1.60.0
+          .venv/bin/python -m playwright install --only-shell chromium
+      - name: Stage missing Chromium libraries and fonts
+        run: |
+          browser=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell -print -quit)
+          test -x "$browser"
+          if ! ldd "$browser" | grep 'not found' &&
+            command -v fc-list >/dev/null && test -n "$(fc-list ':lang=zh-cn' file)"; then
+            exit 0
+          fi
+
+          # Use the runner's signed distribution sources with job-local APT state and no install.
+          runtime="$RUNNER_TEMP/agentset-chromium-runtime"
+          mkdir -p "$runtime"/{config,lists,packages,root}
+          export APT_CONFIG="$runtime/apt.conf" LC_ALL=C
+          cat > "$APT_CONFIG" <<APT
+          Dir::Etc::Parts "$runtime/config";
+          Dir::Etc::Main "/dev/null";
+          Dir::State::lists "$runtime/lists";
+          Dir::Cache::pkgcache "";
+          Dir::Cache::srcpkgcache "";
+          APT
+          apt-get update -o APT::Update::Error-Mode=any
+          if ! .venv/bin/python -m playwright install-deps --dry-run chromium > "$runtime/missing"; then
+            cat "$runtime/missing"
+          fi
+          mapfile -t packages < <(sed -nE 's/^  ([a-z0-9][a-z0-9.+:-]+)$/\1/p' "$runtime/missing")
+          test "${#packages[@]}" -gt 0
+          (
+            cd "$runtime/packages"
+            apt-get download "${packages[@]}"
+            for package in ./*.deb; do dpkg-deb -x "$package" "$runtime/root"; done
+          )
+          libraries=$(find "$runtime/root" -type d -path '*/lib/*-linux-gnu' | paste -sd:)
+          # Fontconfig must search the extracted fonts as well as any system fonts.
+          cat > "$runtime/fonts.conf" <<FONTS
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <dir>/usr/share/fonts</dir>
+            <dir>$runtime/root/usr/share/fonts</dir>
+            <cachedir>$runtime/font-cache</cachedir>
+          </fontconfig>
+          FONTS
+          launcher="$runtime/launch"
+          printf '#!/bin/bash\nexport LD_LIBRARY_PATH=%q FONTCONFIG_FILE=%q\nexec %q "$@"\n' \
+            "$libraries" "$runtime/fonts.conf" "$browser" > "$launcher"
+          chmod +x "$launcher"
+          "$launcher" --version
+          echo "AGENTSET_TEST_CHROMIUM=$launcher" >> "$GITHUB_ENV"
+      - name: Run the test suite
+        run: .venv/bin/python -m unittest discover -s tests -v
